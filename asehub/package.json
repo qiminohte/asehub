@@ -1,0 +1,14 @@
+{
+  "name": "asehub",
+  "displayName": "AseHub",
+  "description": "Central de acesso rápido a scripts e extensões do Aseprite",
+  "version": "0.1.0",
+  "author": { "name": "PixelForge" },
+  "license": "MIT",
+  "categories": ["Scripts"],
+  "contributes": {
+    "scripts": [
+      { "path": "./main.lua" }
+    ]
+  }
+}
