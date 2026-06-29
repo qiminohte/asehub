@@ -55,11 +55,13 @@ end
 -- ── Fonte 1: Scripts avulsos ───────────────────────────────────────────────
 
 --- Retorna o caminho da pasta de scripts do Aseprite.
---- Tenta userScriptsPath (API mais nova) e cai back em userConfigPath/scripts.
+--- Tenta userScriptsPath (API mais nova) via pcall — o campo não existe em
+--- versões mais antigas (ex.: 1.3.17.2) e levanta erro se acessado diretamente.
+--- Cai back em userConfigPath/scripts quando o campo é ausente ou vazio (FIX-001).
 ---@return string
 local function scriptsFolder()
-  local p = app.fs.userScriptsPath
-  if p and p ~= "" then return p end
+  local ok, p = pcall(function() return app.fs.userScriptsPath end)
+  if ok and p and p ~= "" then return p end
   return app.fs.userConfigPath .. "/scripts"
 end
 

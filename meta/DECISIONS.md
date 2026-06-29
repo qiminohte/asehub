@@ -1,5 +1,34 @@
 # DECISIONS.md — AseHub
 
+## FIX-001 — app.fs.userScriptsPath levanta erro em versões antigas da API
+**Data:** 2026-06-27 · **Status:** corrigido
+
+### Sintoma
+Ao abrir o AseHub no Aseprite 1.3.17.2, a console exibia:
+`Field userScriptsPath does not exist` com traceback em `scanner.lua:61 → scriptsFolder`.
+
+### Causa raiz
+`app.fs.userScriptsPath` foi adicionado em versão posterior à 1.3.17.2. Acessar um campo
+inexistente em `app.fs` não retorna `nil` — levanta erro imediatamente, antes de qualquer
+checagem `if p and p ~= ""`. O fallback para `userConfigPath .. "/scripts"` nunca era
+alcançado.
+
+### Solução
+Envolver o acesso em `pcall`:
+```lua
+local ok, p = pcall(function() return app.fs.userScriptsPath end)
+if ok and p and p ~= "" then return p end
+return app.fs.userConfigPath .. "/scripts"
+```
+Mudança mínima: somente a função `scriptsFolder` em `scanner.lua` (3 linhas).
+
+### Lição
+Campos de `app.fs` adicionados em versões novas da API devem sempre ser acessados via
+`pcall` quando o suporte a versões antigas for desejado. Não confiar em `nil` como valor
+de campo ausente — a API Lua do Aseprite levanta erro nesses casos.
+
+---
+
 ## DEC-001 — Exigir full trust mas degradar graciosamente sem ele
 **Data:** 2026-06-25 · **Status:** aceita
 

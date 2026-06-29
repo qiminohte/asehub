@@ -3,7 +3,15 @@
 ## [Não lançado]
 ### Planejado
 - README.md da extensão (instalação, atalho de teclado, formato asehub.json)
-- Smoke test e correções pós-teste
+- Smoke test completo e correções pós-teste
+
+---
+
+## [0.1.0-dev] — 2026-06-27
+### Corrigido
+- `asehub/scanner.lua` — FIX-001: `app.fs.userScriptsPath` acessado via `pcall` para
+  compatibilidade com Aseprite 1.3.17.2, onde o campo não existe e levanta erro ao ser
+  lido diretamente; fallback para `userConfigPath/scripts` agora funciona corretamente
 
 ---
 
