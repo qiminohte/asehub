@@ -17,6 +17,22 @@ O AseHub nasce com categorias pré-definidas que refletem as áreas do ecossiste
 
 ## 🤖 Ideias Ativas — Assistente
 
+### 2026-07-01 — Fallback de duplo-clique via timer (se ondblclick não existir)
+`ondblclick` está documentado na API canvas do Aseprite, mas se a versão 1.3.17.2 não
+o suportar, implementar via timer: em `onmousedown`, registrar timestamp e índice clicado;
+se o segundo clique vier no mesmo idx em < 400ms, tratar como duplo-clique.
+
+### 2026-07-01 — Armadilha canvas: foco de teclado só após clique
+`onkeydown` no canvas só dispara depois que o usuário clica na área da lista. Não há
+como forçar foco programaticamente na API atual. Documentar no README como comportamento
+esperado: "clique na lista para ativar navegação por teclado".
+
+### 2026-07-01 — Guard em ensureVisible quando filtered está vazio
+Se o filtro de busca não retornar nenhum resultado e o usuário apertar seta, `selIdx`
+pode ir para 1 com `#filtered == 0`, causando `filtered[1] = nil`. Adicionar guard:
+`if #filtered == 0 then return end` no início de `ensureVisible()`. Pequeno bug latente
+a corrigir no próximo smoke test.
+
 ### 2026-06-25 — Atalho configurável com lembrete na primeira execução
 Na primeira execução do AseHub, exibir um alerta sugerindo ao usuário que acesse
 Edit > Keyboard Shortcuts e associe um atalho ao comando "asehub_open" (sugestão:
@@ -59,9 +75,21 @@ thumbnail ao selecionar o item.
 
 ---
 
+## 📋 Feedback para o Kit
+
+### 2026-07-01 — ASU adotado para Lua com type:"text" + replace_context_block
+Projeto Lua não tem estratégia semântica no ASU (sem replace_function/replace_method).
+O padrão confirmado é `type: "text"` + `replace_context_block` com âncoras literais
+do arquivo. Funciona bem para funções pequenas; âncoras multilinha são necessárias
+quando funções consecutivas têm cabeçalhos similares.
+
+---
+
 ## ✅ Concluídas
 - Pesquisa de mercado: gap confirmado; Script Launcher (StepOne) mapeado como
   concorrente parcial — 2026-06-25
+- UI V1 funcional confirmada por smoke test (screenshot 2026-07-01): dialog abre,
+  scripts listados corretamente
 
 ---
 
@@ -71,3 +99,5 @@ thumbnail ao selecionar o item.
 - **Substituir File > Scripts nativo** — fora de escopo; o AseHub é complementar.
 - **Gerenciar instalação/update de extensões** — Edit > Preferences > Extensions já cobre;
   duplicar seria manutenção sem valor agregado.
+- **Combobox como widget de lista principal** — mostra 1 item por vez; substituído por
+  canvas V2 (DEC-006).

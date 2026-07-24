@@ -139,3 +139,61 @@ Sidecar: `asehub.json`.
 ### Consequências
 Nome curto, único, sem conflito conhecido na data de registro. A spec `asehub.json`
 fica autoexplicativa.
+
+---
+
+## DEC-006 — Lista via canvas em vez de combobox (UI V2)
+**Data:** 2026-07-01 · **Status:** aceita
+
+### Contexto
+O combobox V1 mostrava apenas 1 item por vez com dropdown para ver os demais — muito
+limitado para um launcher que pode ter dezenas de ferramentas. O usuário não conseguia
+ter visão geral do que estava disponível.
+
+### Decisão
+Substituir o combobox por um widget `canvas` customizado que renderiza 9 linhas visíveis
+simultaneamente via `GraphicsContext`, com:
+- Scrollbar proporcional à direita
+- Linha selecionada destacada com cor do tema (`app.theme.color`)
+- Ponto colorido por tipo (azul = script, laranja = extensão)
+- Estrela inline de favorito
+- Categoria alinhada à direita em cada linha
+- Clique simples para selecionar; duplo-clique para executar; roda do mouse para rolar;
+  setas e Enter após clicar (quando canvas recebe foco de teclado via `onkeydown`)
+
+### Alternativas consideradas
+- **Manter combobox** — inadequado: 1 item visível por vez, sem densidade de informação.
+- **Múltiplos botões empilhados** — não escala (rebuildable list não existe nativamente).
+- **Listbox via widget Dialog nativo** — não existe na API Aseprite até API 21.
+
+### Consequências
+UI significativamente mais densa e usável. Toda a lógica de renderização e interação
+fica em `ui.lua` — nenhuma mudança em outros módulos. Risco: `onkeydown` no canvas
+só dispara após o usuário clicar na área (modelo de foco do Aseprite); documentado como
+armadilha em CONTEXT.md. `ondblclick` disponível na API canvas conforme documentação.
+
+---
+
+## DEC-007 — Adoção do ASU (Atualizador Automático de Scripts) para edições de código
+**Data:** 2026-07-01 · **Status:** aceita
+
+### Contexto
+O projeto tem INSTRUCTION_GUIDE.md e PROMPT_IA.md no Projeto desde a sessão inicial.
+O KCM (Kit de Contexto) recebeu atualização formalizando o uso de ASU como padrão de
+entrega de edições em arquivos existentes, substituindo a entrega de arquivos completos
+para cada mudança pontual.
+
+### Decisão
+A partir de 2026-07-01: edições a arquivos existentes → instrução ASU (bloco yaml,
+`type: "text"` + `replace_context_block` para Lua); arquivos novos → download direto.
+CEREBRO.md atualizado com a seção "Saída de código via ASU" e "Recomendação de
+configuração".
+
+### Alternativas consideradas
+- **Continuar entregando arquivos inteiros para toda edição** — válido, mas gera overhead
+  de download e substituição para diffs de 3 linhas.
+
+### Consequências
+Edições pontuais (como FIX-001) seriam entregues como patch yaml em vez de arquivo
+completo — mais rápido de aplicar e mais fácil de auditar. Requer que o ASU esteja
+instalado e que `INSTRUCTION_GUIDE.md` seja consultado antes de emitir qualquer yaml.

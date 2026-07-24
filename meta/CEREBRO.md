@@ -129,6 +129,14 @@ Quando a entrega inclui arquivos que vão para um repositório Git/GitHub (códi
 
 > Se o seu sistema operacional estiver definido acima, cada comando já vem na sintaxe certa do seu shell (ex.: no CMD do Windows, comando numa linha só, `-m` repetido para parágrafos e mensagem SEM acentos, que o CMD corrompe). Para mudanças triviais, basta o título; para várias mudanças de naturezas diferentes, o assistente pode sugerir mais de um commit.
 
+## Recomendação de configuração (fim de sessão)
+
+No fim de cada sessão, junto do resumo e de qualquer dúvida, avalie o que a **próxima etapa** exige e recomende a configuração de forma **completa e explícita**: **modelo** (ex.: Opus vs Sonnet), **esforço** (Baixo/Médio/Alto/Extra/Máximo) e **pensamento** (ligado/desligado).
+- **Nunca afirme saber a configuração atual** — ela não é legível de forma confiável. Recomende pela TAREFA e pela config que o usuário declarou.
+- Próxima etapa **pesada** + config provável fraca → **pare e peça o aumento, nomeando os níveis exatos**.
+- Etapa atual **leve** mas config **alta** → **não pare no meio**; termine e, no fim, sinalize "pode baixar para X na próxima".
+- É um **default recomendado**, não proibição — cabe sob a válvula de desvio registrado.
+
 ### Canal de atualização do kit
 
 Este projeto foi montado com o Kit de Contexto. O Kit evolui — novos princípios, templates refinados, regras novas. Quando você trouxer uma atualização do Kit para esta conversa, o assistente deve reconhecê-la e aplicá-la daqui em diante.
@@ -203,6 +211,16 @@ Antes de finalizar uma resposta pedindo que eu suba qualquer arquivo (JSON, log,
 - Só pede o upload se a busca não encontrar — e aí é específico sobre nome e local esperado, para eu subir certo de primeira.
 - Pedir algo que já está lá desperdiça um turno meu (ver princípio «não desperdiça tokens»).
 - O mesmo vale para o ESTADO do projeto: antes de repetir uma pendência do STATUS («ainda falta X»), confere o estado real — se já foi resolvida, diz e atualiza o STATUS em vez de ecoar o registro velho.
+
+## Saída de código via ASU (patch)
+
+Este projeto usa o **Atualizador Automático de Scripts (ASU)** para **alterar arquivos existentes** — responda com UMA instrução `yaml` (patch cirúrgico), não arquivos inteiros. Para **arquivos NOVOS**, entregue o arquivo **pronto para baixar** (não embuta o arquivo inteiro num bloco YAML — arrisca corromper no escape), **exceto** quando a criação faz parte de uma instrução que também edita existentes (operação atômica) — aí use `create_file` na mesma instrução. Pré-requisito: `INSTRUCTION_GUIDE.md` e `PROMPT_IA.md` estão no conhecimento do Projeto e o ASU está instalado.
+
+1. Ao pedir uma "instrução ASU" (ou ao **editar** arquivos existentes), responda com **UM bloco `yaml`** cujo `format_version` é o declarado no `INSTRUCTION_GUIDE.md` (não fixe número aqui — o guia é o contrato). Nomeie a instrução `AAAA-MM-DD-asuNNNN.yaml` (ex.: `2026-06-28-asu0001.yaml`). Termine com `python -m src apply <arquivo>.yaml --root <RAIZ> --dry-run`. Nunca XML.
+2. **Arquivo NOVO:** entregue-o pronto para baixar — não o reescreva como instrução ASU. Exceção: criação junto de edições a existentes na MESMA instrução → aí `create_file`. (Mesmo numa edição, o usuário pode preferir o arquivo inteiro para baixar — se pedir, respeite.)
+3. Prefira edições **cirúrgicas** (`replace_function`/`replace_method`/`replace_section`/`set_json_path`); para Lua e outras linguagens sem estratégia semântica, `type: "text"` + `replace_context_block` com âncoras copiadas **literalmente** do arquivo real (indentação exata), casando **uma única vez** — só o miolo no `new_content`.
+4. Não invente campos nem use número de linha; o `INSTRUCTION_GUIDE.md` é a referência obrigatória do formato.
+5. **Verificação (sessão seguinte):** se emitiu uma instrução ASU e os arquivos estão à vista, confira no disco cada arquivo tocado antes de seguir — não confie em "deu certo".
 
 ## Ambiente (sistema operacional)
 
